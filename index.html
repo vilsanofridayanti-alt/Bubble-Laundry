@@ -1,17 +1,136 @@
 <script src="https://jsdelivr.net"></script>
 <script>
-  const db = window.supabase.createClient(
-    "https://supabase.co",
-    "TEMPEL_PUBLISHABLE_KEY_ANDA_DI_SINI"
-  );
+  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_KEY = "TEMPEL_PUBLISHABLE_KEY_ANDA_DI_SINI";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  async function cekKoneksi() {
-    const { data, error } = await db.from('services').select('*');
-    if (error) {
-      alert("Gagal terhubung Supabase: " + error.message);
-    } else {
-      console.log("Berhasil terhubung! Daftar layanan:", data);
+  let companyId = null;
+
+  async function initApp() {
+    // Ambil company_id pertama dari Supabase
+    const { data: comp } = await db.from('companies').select('id').limit(1);
+    if (comp && comp.length > 0) {
+      companyId = comp[0].id;
+    }
+
+    await loadCustomers();
+    await loadServices();
+    await loadTransactions();
+  }
+
+  // 1. Muat Pelanggan dari Supabase ke Dropdown
+  async function loadCustomers() {
+    const { data } = await db.from('customers').select('*').order('name');
+    const select = document.getElementById('customerSelect');
+    if (!select) return;
+    select.innerHTML = '<option value="">Pilih pelanggan</option>';
+    if (data) {
+      data.forEach(c => {
+        select.innerHTML += `<option value="${c.id}">${c.name} ${c.phone ? '(' + c.phone + ')' : ''}</option>`;
+      });
     }
   }
-  cekKoneksi();
+
+  // 2. Muat Layanan dari Supabase ke Dropdown
+  async function loadServices() {
+    const { data } = await db.from('services').select('*');
+    const select = document.getElementById('service');
+    if (!select || !data || data.length === 0) return;
+    select.innerHTML = '';
+    data.forEach(s => {
+      select.innerHTML += `<option value="${s.id}" data-price="${s.price}">${s.service_name} — Rp${Number(s.price).toLocaleString('id-ID')}/${s.unit}</option>`;
+    });
+  }
+
+  // 3. Muat Transaksi & Hitung Statistik Atas
+  async function loadTransactions() {
+    const { data } = await db
+      .from('transactions')
+      .select('*, customers(name), services(service_name)')
+      .order('created_at', { ascending: false });
+
+    const tbody = document.getElementById('transactionRows');
+    if (!tbody) return;
+
+    if (!data || data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty">Belum ada transaksi di database.</td></tr>';
+      return;
+    }
+
+    let totalWeight = 0;
+    let totalIncome = 0;
+    tbody.innerHTML = '';
+
+    data.forEach(t => {
+      const qty = Number(t.quantity || t.weight || 0);
+      const price = Number(t.total_price || 0);
+      totalWeight += qty;
+      totalIncome += price;
+
+      tbody.innerHTML += `
+        <tr>
+          <td>${String(t.id).slice(0, 6)}</td>
+          <td>${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
+          <td>${t.customers?.name || '-'}</td>
+          <td>${t.services?.service_name || '-'}</td>
+          <td>${qty}</td>
+          <td>Rp${price.toLocaleString('id-ID')}</td>
+          <td><span class="pill process">${t.status || 'Proses'}</span></td>
+          <td>-</td>
+        </tr>
+      `;
+    });
+
+    if (document.getElementById('statTransactions')) document.getElementById('statTransactions').innerText = data.length;
+    if (document.getElementById('statWeight')) document.getElementById('statWeight').innerText = totalWeight + ' kg';
+    if (document.getElementById('statIncome')) document.getElementById('statIncome').innerText = 'Rp' + totalIncome.toLocaleString('id-ID');
+    if (document.getElementById('statProfit')) document.getElementById('statProfit').innerText = 'Rp' + totalIncome.toLocaleString('id-ID');
+  }
+
+  // 4. Simpan Pelanggan Baru ke Supabase
+  document.getElementById('customerForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('customerName').value;
+    const phone = document.getElementById('customerPhone').value;
+
+    const { error } = await db.from('customers').insert([{ company_id: companyId, name, phone }]);
+    if (error) {
+      alert('Gagal menyimpan pelanggan: ' + error.message);
+    } else {
+      alert('Pelanggan berhasil disimpan ke Supabase!');
+      e.target.reset();
+      loadCustomers();
+    }
+  });
+
+  // 5. Simpan Transaksi Baru ke Supabase
+  document.getElementById('transactionForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const customer_id = document.getElementById('customerSelect').value;
+    const serviceEl = document.getElementById('service');
+    const service_id = serviceEl.value;
+    const price = Number(serviceEl.options[serviceEl.selectedIndex]?.dataset?.price || 0);
+    const qty = Number(document.getElementById('quantity').value);
+    const total_price = price * qty;
+
+    const { error } = await db.from('transactions').insert([{
+      company_id: companyId,
+      customer_id,
+      service_id,
+      quantity: qty,
+      total_price,
+      status: 'Proses'
+    }]);
+
+    if (error) {
+      alert('Gagal menyimpan transaksi: ' + error.message);
+    } else {
+      alert('Transaksi berhasil disimpan ke Supabase!');
+      loadTransactions();
+    }
+  });
+
+  initApp();
 </script>
+</body>
+</html>
