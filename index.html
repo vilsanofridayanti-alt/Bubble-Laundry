@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>PT Laundry Express</title>
+</head>
+<body>
+    <h1>PT Laundry Express</h1>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PT Laundry Express | Sistem Manajemen Laundry</title>
+<style>
+:root {
+  --navy: #16324f;
+  --blue: #247ba0;
+  --bg: #f3f7fa;
+  --ink: #203040;
+  --muted: #687887;
+  --border: #dce5ec;
+  --green: #16845b;
+  --red: #c0392b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+}
+
+header {
+  background: linear-gradient(120deg, var(--navy), var(--blue));
+  color: white;
+  padding: 24px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+header p {
+  margin: 6px 0 0;
+  color: #dcecf5;
+  font-size: 14px;
+}
+
+.tag {
+  background: #ffffff20;
+  border: 1px solid #ffffff55;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat, .panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 4px 14px #17324d08;
+}
+
+.stat small {
+  color: var(--muted);
+}
+
+.stat strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 8px;
+  color: var(--navy);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.panel h2 {
+  font-size: 18px;
+  margin: 0 0 16px;
+  color: var(--navy);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #425466;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field.wide {
+  grid-column: 1 / -1;
+}
+
+input, select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd7e0;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  color: var(--ink);
+}
+
+input:focus, select:focus {
+  outline: 2px solid #70c1b355;
+  border-color: var(--blue);
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 15px;
+  background: var(--blue);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(.94);
+}
+
+button.secondary {
+  background: #e8f1f6;
+  color: var(--navy);
+}
+
+button.danger {
+  background: #fcebea;
+  color: var(--red);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 650px;
+}
+
+th, td {
+  text-align: left;
+  padding: 11px 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  background: #f4f8fa;
+  color: #506273;
+}
+
+td .mini {
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.pill {
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: #eaf2f7;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.pill.done {
+  background: #e4f5ed;
+  color: var(--green);
+}
+
+.pill.process {
+  background: #fff3d9;
+  color: #946200;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.report div {
+  background: #f5f9fb;
+  border-radius: 10px;
+  padding: 13px;
+}
+
+.report small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.report strong {
+  font-size: 18px;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 12px;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 22px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 24px;
+}
+
+@media(max-width:800px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .full {
+    grid-column: auto;
+  }
+}
+
+@media(max-width:460px) {
+  header {
+    padding: 20px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat {
+    padding: 13px;
+  }
+
+  .stat strong {
+    font-size: 18px;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  .field.wide {
+    grid-column: auto;
+  }
+
+  .report {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>🫧 PT LAUNDRY EXPRESS</h1>
+    <p>Bersih, Wangi, Cepat, dan Terpercaya</p>
+  </div>
+  <span class="tag">Sistem Manajemen Laundry</span>
+</header>
+
+<main class="container">
+
+  <section class="stats">
+    <div class="stat">
+      <small>Transaksi hari ini</small>
+      <strong id="statTransactions">0</strong>
+    </div>
+
+    <div class="stat">
+      <small>Berat laundry hari ini</small>
+      <strong id="statWeight">0 kg</strong>
+    </div>
+
+    <div class="stat">
+      <small>Pendapatan hari ini</small>
+      <strong id="statIncome">Rp0</strong>
+    </div>
+
+    <div class="stat">
+      <small>Laba / Rugi hari ini</small>
+      <strong id="statProfit">Rp0</strong>
+    </div>
+  </section>
+
+  <section class="layout">
+
+    <!-- FORM PELANGGAN -->
+    <div class="panel">
+      <h2>Tambah Pelanggan</h2>
+
+      <form id="customerForm">
+        <div class="field">
+          <label for="customerName">Nama pelanggan</label>
+          <input id="customerName" required placeholder="Contoh: Andi">
+        </div>
+
+        <div class="field">
+          <label for="customerPhone">Nomor telepon</label>
+          <input id="customerPhone" placeholder="08xxxxxxxxxx">
+        </div>
+
+        <div class="field wide">
+          <button type="submit">Simpan pelanggan</button>
+        </div>
+      </form>
+
+      <p class="note">
+        Data pelanggan tersimpan pada browser/perangkat yang digunakan.
+      </p>
+    </div>
+
+    <!-- FORM TRANSAKSI -->
+    <div class="panel">
+      <h2>Catat Transaksi Laundry</h2>
+
+      <form id="transactionForm">
+
+        <div class="field wide">
+          <label for="customerSelect">Pelanggan</label>
+          <select id="customerSelect" required>
+            <option value="">Pilih pelanggan</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="service">Jenis layanan</label>
+          <select id="service">
+            <option value="regular">Reguler — Rp8.000/kg</option>
+            <option value="express">Express — Rp12.000/kg</option>
+            <option value="iron">Setrika — Rp5.000/kg</option>
+            <option value="bedcover">Bed cover — Rp20.000/item</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="quantity" id="quantityLabel">Berat (kg)</label>
+          <input id="quantity" type="number" min="0.1" step="0.1" value="1" required>
+        </div>
+
+        <div class="field wide">
+          <button type="submit">Simpan transaksi</button>
+        </div>
+
+      </form>
+
+      <p class="note">
+        Tarif dapat disesuaikan pada bagian harga di dalam kode program.
+      </p>
+    </div>
+
+    <!-- DAFTAR TRANSAKSI -->
+    <div class="panel full">
+      <h2>Daftar Transaksi</h2>
+
+      <div class="field" style="max-width:360px;margin-bottom:12px">
+        <label for="search">Cari transaksi / pelanggan</label>
+        <input id="search" placeholder="Ketik ID atau nama pelanggan...">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tanggal</th>
+              <th>Pelanggan</th>
+              <th>Layanan</th>
+              <th>Jumlah</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+
+          <tbody id="transactionRows"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" id="exportBtn" type="button">
+          Unduh data transaksi (CSV)
+        </button>
+
+        <button class="danger" id="clearBtn" type="button">
+          Hapus semua data
+        </button>
+      </div>
+    </div>
+
+    <!-- BIAYA OPERASIONAL -->
+    <div class="panel">
+      <h2>Biaya Operasional Harian</h2>
+
+      <form id="costForm">
+
+        <div class="field">
+          <label for="electricity">Listrik, air, gas (Rp)</label>
+          <input id="electricity" type="number" min="0" value="35000">
+        </div>
+
+        <div class="field">
+          <label for="wages">Upah pegawai (Rp)</label>
+          <input id="wages" type="number" min="0" value="50000">
+        </div>
+
+        <div class="field">
+          <label for="rent">Alokasi sewa (Rp)</label>
+          <input id="rent" type="number" min="0" value="30000">
+        </div>
+
+        <div class="field">
+          <label for="other">Perawatan/lain-lain (Rp)</label>
+          <input id="other" type="number" min="0" value="10000">
+        </div>
+
+        <div class="field wide">
+          <button type="submit">Simpan biaya untuk hari ini</button>
+        </div>
+
+      </form>
+
+      <p class="note">
+        Biaya bahan dan kemasan dihitung otomatis sebesar Rp2.500 per kg transaksi kiloan.
+      </p>
+    </div>
+
+    <!-- LAPORAN -->
+    <div class="panel">
+      <h2>Laporan Laba dan Rugi Hari Ini</h2>
+
+      <div class="report">
+        <div>
+          <small>Total pendapatan</small>
+          <strong id="reportIncome">Rp0</strong>
+        </div>
+
+        <div>
+          <small>Total biaya</small>
+          <strong id="reportCost">Rp0</strong>
+        </div>
+
+        <div>
+          <small>Hasil</small>
+          <strong id="reportProfit">Rp0</strong>
+        </div>
+      </div>
+
+      <p class="note" id="reportExplanation">
+        Pendapatan dikurangi biaya operasional dan biaya bahan/kemasan.
+      </p>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  PT Laundry Express · Proyek simulasi mata kuliah Pengantar Coding
+</footer>
+
+<script>
+
+// HARGA LAYANAN
+const RATES = {
+  regular: 8000,
+  express: 12000,
+  iron: 5000,
+  bedcover: 20000
+};
+
+const SERVICE_NAMES = {
+  regular: "Reguler",
+  express: "Express",
+  iron: "Setrika",
+  bedcover: "Bed cover"
+};
+
+// TANGGAL HARI INI
+const today = () =>
+  new Date().toLocaleDateString("sv-SE");
+
+// FORMAT RUPIAH
+const money = n =>
+  "Rp" + Number(n || 0).toLocaleString("id-ID");
+
+// MENGAMBIL DATA DARI LOCAL STORAGE
+const load = (key, fallback) => { 
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+let customers = load("laundry_customers", []);
+let transactions = load("laundry_transactions", []);
+let costs = load("laundry_costs", {});
+
+// MENYIMPAN DATA
+const save = () => {
+  localStorage.setItem(
+    "laundry_customers",
+    JSON.stringify(customers)
+  );
+
+  localStorage.setItem(
+    "laundry_transactions",
+    JSON.stringify(transactions)
+  );
+
+  localStorage.setItem(
+    "laundry_costs",
+    JSON.stringify(costs)
+  );
+};
+
+// TRANSAKSI HARI INI
+const todayTransactions = () =>
+  transactions.filter(t => t.date === today());
+
+// MENAMPILKAN PELANGGAN
+function refreshCustomers() {
+  const select = document.getElementById("customerSelect");
+
+  select.innerHTML =
+    '<option value="">Pilih pelanggan</option>' +
+    customers.map(c =>
+      `<option value="${c.id}">
+        ${escapeHtml(c.name)}
+        ${c.phone ? " — " + escapeHtml(c.phone) : ""}
+      </option>`
+    ).join("");
+}
+
+// MENGAMANKAN TEKS HTML
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+// MENAMPILKAN DATA WEBSITE
+function render() {
+
+  refreshCustomers();
+
+  const q = document
+    .getElementById("search")
+    .value.toLowerCase();
+
+  const rows = transactions
+    .filter(t =>
+      (t.id + " " + t.customerName)
+        .toLowerCase()
+        .includes(q)
+    )
+    .slice()
+    .reverse();
+
+  document.getElementById("transactionRows").innerHTML =
+    rows.length
+      ? rows.map(t => `
+        <tr>
+          <td>${t.id}</td>
+          <td>${t.date}</td>
+          <td>${escapeHtml(t.customerName)}</td>
+          <td>${SERVICE_NAMES[t.service]}</td>
+          <td>
+            ${t.quantity}
+            ${t.service === "bedcover" ? "item" : "kg"}
+          </td>
+          <td>${money(t.total)}</td>
+          <td>
+            <span class="pill ${
+              t.status === "Selesai" ? "done" : "process"
+            }">
+              ${t.status}
+            </span>
+          </td>
+          <td>
+            <button
+              class="mini secondary"
+              onclick="toggleStatus('${t.id}')">
+              ${t.status === "Selesai" ? "Proses" : "Selesai"}
+            </button>
+          </td>
+        </tr>
+      `).join("")
+      : `<tr>
+          <td colspan="8" class="empty">
+            Belum ada transaksi.
+          </td>
+        </tr>`;
+
+  // PERHITUNGAN KEUANGAN HARIAN
+  const daily = todayTransactions();
+
+  const income = daily.reduce(
+    (s, t) => s + t.total, 0
+  );
+
+  const weight = daily
+    .filter(t => t.service !== "bedcover")
+    .reduce((s, t) => s + t.quantity, 0);
+
+  const c = costs[today()] || {
+    electricity: 35000,
+    wages: 50000,
+    rent: 30000,
+    other: 10000
+  };
+
+  const fixed =
+    Number(c.electricity) +
+    Number(c.wages) +
+    Number(c.rent) +
+    Number(c.other);
+
+  const variable = daily
+    .filter(t => t.service !== "bedcover")
+    .reduce((s, t) => s + t.quantity * 2500, 0);
+
+  const totalCost = fixed + variable;
+  const profit = income - totalCost;
+
+  // KARTU RINGKASAN
+  document.getElementById("statTransactions").textContent =
+    daily.length;
+
+  document.getElementById("statWeight").textContent =
+    weight.toLocaleString("id-ID") + " kg";
+
+  document.getElementById("statIncome").textContent =
+    money(income);
+
+  document.getElementById("statProfit").textContent =
+    money(profit);
+
+  document.getElementById("statProfit").style.color =
+    profit >= 0 ? "#16845b" : "#c0392b";
+
+  // LAPORAN LABA RUGI
+  document.getElementById("reportIncome").textContent =
+    money(income);
+
+  document.getElementById("reportCost").textContent =
+    money(totalCost);
+
+  document.getElementById("reportProfit").textContent =
+    money(profit);
+
+  document.getElementById("reportProfit").style.color =
+    profit >= 0 ? "#16845b" : "#c0392b";
+
+  document.getElementById("reportExplanation").textContent =
+    profit >= 0
+      ? "Usaha memperoleh laba pada hari ini."
+      : "Usaha mengalami kerugian pada hari ini.";
+}
+
+// TAMBAH PELANGGAN
+document
+  .getElementById("customerForm")
+  .addEventListener("submit", e => {
+
+    e.preventDefault();
+
+    const name = document
+      .getElementById("customerName")
+      .value.trim();
+
+    const phone = document
+      .getElementById("customerPhone")
+      .value.trim();
+
+    customers.push({
+      id: "P" + Date.now(),
+      name,
+      phone
+    });
+
+    save();
+    e.target.reset();
+    render();
+
+    alert("Data pelanggan berhasil disimpan.");
+  });
+
+// MENGUBAH LABEL JUMLAH LAYANAN
+document
+  .getElementById("service")
+  .addEventListener("change", e => {
+
+    document.getElementById("quantityLabel").textContent =
+      e.target.value === "bedcover"
+        ? "Jumlah (item)"
+        : "Berat (kg)";
+  });
+
+// TAMBAH TRANSAKSI
+document
+  .getElementById("transactionForm")
+  .addEventListener("submit", e => {
+
+    e.preventDefault();
+
+    const customer = customers.find(c =>
+      c.id === document.getElementById("customerSelect").value
+    );
+
+    if (!customer) {
+      alert("Pilih pelanggan terlebih dahulu.");
+      return;
+    }
+
+    const service =
+      document.getElementById("service").value;
+
+    const quantity =
+      Number(document.getElementById("quantity").value);
+
+    if (!(quantity > 0)) {
+      alert("Jumlah harus lebih dari 0.");
+      return;
+    }
+
+    const total = quantity * RATES[service];
+
+    transactions.push({
+      id: "L" + Date.now().toString().slice(-8),
+      date: today(),
+      customerId: customer.id,
+      customerName: customer.name,
+      service,
+      quantity,
+      total,
+      status: "Dalam proses"
+    });
+
+    save();
+    e.target.reset();
+
+    document.getElementById("quantity").value = 1;
+
+    render();
+
+    alert(
+      "Transaksi berhasil disimpan. Total: " + money(total)
+    );
+  });
+
+// SIMPAN BIAYA OPERASIONAL
+document
+  .getElementById("costForm")
+  .addEventListener("submit", e => {
+
+    e.preventDefault();
+
+    costs[today()] = {
+      electricity: Number(
+        document.getElementById("electricity").value
+      ),
+      wages: Number(
+        document.getElementById("wages").value
+      ),
+      rent: Number(
+        document.getElementById("rent").value
+      ),
+      other: Number(
+        document.getElementById("other").value
+      )
+    };
+
+    save();
+    render();
+
+    alert("Biaya operasional hari ini disimpan.");
+  });
+
+// UBAH STATUS LAUNDRY
+function toggleStatus(id) {
+
+  const t = transactions.find(x => x.id === id);
+
+  if (t) {
+    t.status =
+      t.status === "Selesai"
+        ? "Dalam proses"
+        : "Selesai";
+
+    save();
+    render();
+  }
+}
+
+// PENCARIAN TRANSAKSI
+document
+  .getElementById("search")
+  .addEventListener("input", render);
+
+// EKSPOR DATA KE CSV
+document
+  .getElementById("exportBtn")
+  .addEventListener("click", () => {
+
+    const header = [
+      "ID",
+      "Tanggal",
+      "Pelanggan",
+      "Layanan",
+      "Jumlah",
+      "Total",
+      "Status"
+    ];
+
+    const lines = [
+      header,
+      ...transactions.map(t => [
+        t.id,
+        t.date,
+        t.customerName,
+        SERVICE_NAMES[t.service],
+        t.quantity,
+        t.total,
+        t.status
+      ])
+    ];
+
+    const csv = lines
+      .map(row =>
+        row.map(v =>
+          '"' + String(v).replace(/"/g, '""') + '"'
+        ).join(",")
+      )
+      .join("\n");
+
+    const blob = new Blob(
+      ["\ufeff" + csv],
+      { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "data-transaksi-laundry.csv";
+    a.click();
+
+    URL.revokeObjectURL(url);
+  });
+
+// HAPUS SEMUA DATA
+document
+  .getElementById("clearBtn")
+  .addEventListener("click", () => {
+
+    if (confirm(
+      "Yakin ingin menghapus seluruh data pelanggan, transaksi, dan biaya? Tindakan ini tidak dapat dibatalkan."
+    )) {
+
+      customers = [];
+      transactions = [];
+      costs = {};
+
+      save();
+      render();
+    }
+  });
+
+// TAMPILKAN DATA SAAT WEBSITE DIBUKA
+render();
+
+</script>
+
+</body>
+</html>
