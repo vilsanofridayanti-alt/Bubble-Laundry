@@ -465,7 +465,7 @@ footer {
 
         <div class="field">
           <label for="electricity">Listrik, air, gas (Rp)</label>
-          <input id="electricity" type="number" min="0" value="35000">
+          <input id="electricity" type="number" min="0" value="0">
         </div>
 
         <div class="field">
@@ -677,11 +677,11 @@ function render() {
     .reduce((s, t) => s + t.quantity, 0);
 
   const c = costs[today()] || {
-    electricity: 35000,
-    wages: 50000,
-    rent: 30000,
-    other: 10000
-  };
+  electricity: 0,
+  wages: 0,
+  rent: 0,
+  other: 0
+};
 
   const fixed =
     Number(c.electricity) +
@@ -689,13 +689,21 @@ function render() {
     Number(c.rent) +
     Number(c.other);
 
-  const variable = daily
-    .filter(t => t.service !== "bedcover")
-    .reduce((s, t) => s + t.quantity * 2500, 0);
+  const totalCost = fixed;
 
-  const totalCost = fixed + variable;
-  const profit = income - totalCost;
+// Laba/rugi hanya dihitung jika ada transaksi
+// dan biaya operasional sudah dimasukkan.
+const hasTransaction = daily.length > 0;
+const hasCost = Object.prototype.hasOwnProperty.call(
+  costs,
+  today()
+);
 
+const isFinancialReady = hasTransaction && hasCost;
+
+const profit = isFinancialReady
+  ? income - totalCost
+  : 0;
   // KARTU RINGKASAN
   document.getElementById("statTransactions").textContent =
     daily.length;
@@ -726,9 +734,13 @@ function render() {
     profit >= 0 ? "#16845b" : "#c0392b";
 
   document.getElementById("reportExplanation").textContent =
-    profit >= 0
-      ? "Usaha memperoleh laba pada hari ini."
-      : "Usaha mengalami kerugian pada hari ini.";
+  !hasTransaction
+    ? "Belum ada transaksi hari ini. Laba/rugi belum dihitung."
+    : !hasCost
+      ? "Masukkan biaya operasional yang benar-benar dikeluarkan untuk menghitung laba/rugi."
+      : profit >= 0
+        ? "Usaha memperoleh laba pada hari ini."
+        : "Usaha mengalami kerugian pada hari ini.";
 }
 
 // TAMBAH PELANGGAN
