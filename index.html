@@ -672,17 +672,8 @@ function render() {
   rent: 0,
   other: 0
 };
+const totalCost = fixed;
 
-  const fixed =
-    Number(c.electricity) +
-    Number(c.wages) +
-    Number(c.rent) +
-    Number(c.other);
-
-  const totalCost = fixed;
-
-// Laba/rugi hanya dihitung jika ada transaksi
-// dan biaya operasional sudah dimasukkan.
 const hasTransaction = daily.length > 0;
 const hasCost = Object.prototype.hasOwnProperty.call(
   costs,
@@ -694,20 +685,8 @@ const isFinancialReady = hasTransaction && hasCost;
 const profit = isFinancialReady
   ? income - totalCost
   : 0;
-  // KARTU RINGKASAN
-  document.getElementById("statTransactions").textContent =
-    daily.length;
 
-  document.getElementById("statWeight").textContent =
-    weight.toLocaleString("id-ID") + " kg";
-
-  document.getElementById("statIncome").textContent =
-    money(income);
-
-  document.getElementById("statProfit").textContent =
-    money(profit);
-
-  document.getElementById("statProfit").style.color =
+  
     profit >= 0 ? "#16845b" : "#c0392b";
 
   // LAPORAN LABA RUGI
