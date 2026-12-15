@@ -173,74 +173,68 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
   let currentIncome = 0;
 
   async function initApp() {
-    const { data: comp, error } = await db.from('companies').select('id').limit(1);
-    if (error) {
-      document.getElementById('dbStatus').innerText = "Error: " + error.message;
-      return;
+    try {
+      const { data: comp, error } = await db.from('companies').select('id').limit(1);
+      if (error) {
+        document.getElementById('dbStatus').innerText = "Error: " + error.message;
+        return;
+      }
+      if (comp && comp.length > 0) {
+        companyId = comp[0].id;
+        document.getElementById('dbStatus').innerText = "🟢 Terhubung ke Supabase";
+      } else {
+        document.getElementById('dbStatus').innerText = "⚠️ Cek RLS / Tabel Companies";
+      }
+      await loadCustomers();
+      await loadServices();
+      await loadTransactions();
+    } catch (err) {
+      document.getElementById('dbStatus').innerText = "Gagal koneksi: " + err.message;
     }
-    if (comp && comp.length > 0) {
-      companyId = comp[0].id;
-      document.getElementById('dbStatus').innerText = "🟢 Terhubung ke Supabase";
-    } else {
-      document.getElementById('dbStatus').innerText = "⚠️ Cek RLS / Tabel Companies";
-    }
-    await loadCustomers();
-    await loadServices();
-    await loadTransactions();
   }
 
   async function loadCustomers() {
-    const { data } = await db.from('customers').select('*').order('name');
+    const { data, error } = await db.from('customers').select('*').order('name');
     const select = document.getElementById('customerSelect');
+    if (error) {
+      select.innerHTML = '<option value="">Error muat pelanggan</option>';
+      return;
+    }
     select.innerHTML = '<option value="">Pilih pelanggan</option>';
-    if (data) {
+    if (data && data.length > 0) {
       data.forEach(c => {
-        select.innerHTML += `<option value="${c.id}">${c.name} ${c.phone ? '(' + c.phone + ')' : ''}</option>`;
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name + (c.phone ? ' (' + c.phone + ')' : '');
+        select.appendChild(opt);
       });
+    } else {
+      select.innerHTML = '<option value="">Belum ada pelanggan (tambah dulu)</option>';
     }
   }
 
   async function loadServices() {
-    const { data } = await db.from('services').select('*');
+    const { data, error } = await db.from('services').select('*');
     const select = document.getElementById('service');
+    if (error) {
+      select.innerHTML = '<option value="">Error muat layanan</option>';
+      return;
+    }
     select.innerHTML = '';
     if (data && data.length > 0) {
       data.forEach(s => {
-        select.innerHTML += `<option value="${s.id}" data-price="${s.price}">${s.service_name} — Rp${Number(s.price).toLocaleString('id-ID')}/${s.unit}</option>`;
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.dataset.price = s.price;
+        opt.textContent = `${s.service_name} — Rp${Number(s.price).toLocaleString('id-ID')}/${s.unit || 'kg'}`;
+        select.appendChild(opt);
       });
     } else {
-      select.innerHTML = '<option value="">Belum ada layanan</option>';
+      select.innerHTML = '<option value="">Belum ada layanan di Supabase</option>';
     }
   }
 
   async function loadTransactions() {
-    const { data } = await db
+    const { data, error } = await db
       .from('transactions')
       .select('*, customers(name), services(service_name)')
-      .order('created_at', { ascending: false });
-
-    allTransactions = data || [];
-    renderTransactions(allTransactions);
-  }
-
-  function renderTransactions(list) {
-    const tbody = document.getElementById('transactionRows');
-    if (!list || list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty">Belum ada transaksi.</td></tr>';
-      updateSummary(0, 0, 0);
-      return;
-    }
-
-    let totalWeight = 0;
-    let totalIncome = 0;
-    tbody.innerHTML = '';
-
-    list.forEach(t => {
-      const qty = Number(t.quantity || t.weight || 0);
-      const price = Number(t.total_price || 0);
-      totalWeight += qty;
-      totalIncome += price;
-
-      tbody.innerHTML += `
-        <tr>
-          <td>${String(t.id).slice(0, 6)}</td>
