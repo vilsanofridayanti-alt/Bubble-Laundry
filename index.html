@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bubble Laundry | Sistem Manajemen Laundry</title>
-<script src="https://jsdelivr.net"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root { --navy: #16324f; --blue: #247ba0; --bg: #f3f7fa; --ink: #203040; --muted: #687887; --border: #dce5ec; }
 * { box-sizing: border-box; }
@@ -164,7 +164,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
 <footer>&copy; 2026 Bubble Laundry — Sistem Manajemen Laundry</footer>
 
 <script>
-  const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_URL = "https://" + "qeohvdmdbisbeniijeup" + ".supabase.co";
   const SUPABASE_KEY = "sb_publishable_-lC9Yt2IWyvnmgINo7KPeQ_EPCeoNei";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -238,3 +238,126 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
     const { data, error } = await db
       .from('transactions')
       .select('*, customers(name), services(service_name)')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      document.getElementById('transactionRows').innerHTML = '<tr><td colspan="7" class="empty">Error: ' + error.message + '</td></tr>';
+      return;
+    }
+
+    allTransactions = data || [];
+    renderTransactions(allTransactions);
+  }
+
+  function renderTransactions(list) {
+    const tbody = document.getElementById('transactionRows');
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">Belum ada transaksi.</td></tr>';
+      updateSummary(0, 0, 0);
+      return;
+    }
+
+    let totalWeight = 0;
+    let totalIncome = 0;
+    tbody.innerHTML = '';
+
+    list.forEach(t => {
+      const qty = Number(t.quantity || t.weight || 0);
+      const price = Number(t.total_price || 0);
+      totalWeight += qty;
+      totalIncome += price;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + String(t.id).slice(0, 6) + '</td>' +
+        '<td>' + new Date(t.created_at).toLocaleDateString('id-ID') + '</td>' +
+        '<td>' + (t.customers?.name || '-') + '</td>' +
+        '<td>' + (t.services?.service_name || '-') + '</td>' +
+        '<td>' + qty + '</td>' +
+        '<td>Rp' + price.toLocaleString('id-ID') + '</td>' +
+        '<td><span class="pill">' + (t.status || 'Proses') + '</span></td>';
+      tbody.appendChild(tr);
+    });
+
+    updateSummary(list.length, totalWeight, totalIncome);
+  }
+
+  function updateSummary(count, weight, income) {
+    currentIncome = income;
+    document.getElementById('statTransactions').innerText = count;
+    document.getElementById('statWeight').innerText = weight + ' kg';
+    document.getElementById('statIncome').innerText = 'Rp' + income.toLocaleString('id-ID');
+    calculateProfit();
+  }
+
+  function calculateProfit() {
+    const elec = Number(document.getElementById('electricity').value || 0);
+    const det = Number(document.getElementById('detergent').value || 0);
+    const totalCost = elec + det;
+    const net = currentIncome - totalCost;
+
+    document.getElementById('statProfit').innerText = 'Rp' + net.toLocaleString('id-ID');
+    document.getElementById('reportIncome').innerText = 'Rp' + currentIncome.toLocaleString('id-ID');
+    document.getElementById('reportCost').innerText = 'Rp' + totalCost.toLocaleString('id-ID');
+    document.getElementById('reportNet').innerText = 'Rp' + net.toLocaleString('id-ID');
+  }
+
+  document.getElementById('costForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    calculateProfit();
+  });
+
+  document.getElementById('search').addEventListener('input', (e) => {
+    const keyword = e.target.value.toLowerCase();
+    const filtered = allTransactions.filter(t =>
+      (t.customers?.name || '').toLowerCase().includes(keyword) ||
+      String(t.id).toLowerCase().includes(keyword)
+    );
+    renderTransactions(filtered);
+  });
+
+  document.getElementById('customerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('customerName').value;
+    const phone = document.getElementById('customerPhone').value;
+
+    const { error } = await db.from('customers').insert([{ company_id: companyId, name, phone }]);
+    if (error) {
+      alert('Gagal menyimpan pelanggan: ' + error.message);
+    } else {
+      alert('Pelanggan berhasil disimpan!');
+      e.target.reset();
+      loadCustomers();
+    }
+  });
+
+  document.getElementById('transactionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const customer_id = document.getElementById('customerSelect').value;
+    const serviceEl = document.getElementById('service');
+    const service_id = serviceEl.value;
+    const price = Number(serviceEl.options[serviceEl.selectedIndex]?.dataset?.price || 0);
+    const qty = Number(document.getElementById('quantity').value);
+    const total_price = price * qty;
+
+    const { error } = await db.from('transactions').insert([{
+      company_id: companyId,
+      customer_id,
+      service_id,
+      quantity: qty,
+      total_price,
+      status: 'Proses'
+    }]);
+
+    if (error) {
+      alert('Gagal menyimpan transaksi: ' + error.message);
+    } else {
+      alert('Transaksi berhasil disimpan!');
+      loadTransactions();
+    }
+  });
+
+  initApp();
+</script>
+</body>
+</html>
