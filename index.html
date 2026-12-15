@@ -6,7 +6,7 @@
 <title>Bubble Laundry | Sistem Manajemen Laundry</title>
 <script src="https://jsdelivr.net"></script>
 <style>
-:root { --navy: #16324f; --blue: #247ba0; --bg: #f3f7fa; --ink: #203040; --muted: #687887; --border: #dce5ec; --green: #16845b; --red: #c0392b; }
+:root { --navy: #16324f; --blue: #247ba0; --bg: #f3f7fa; --ink: #203040; --muted: #687887; --border: #dce5ec; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); font-family: Arial, Helvetica, sans-serif; color: var(--ink); }
 header { background: linear-gradient(120deg, var(--navy), var(--blue)); color: white; padding: 24px 5%; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -243,3 +243,4 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
 
       tbody.innerHTML += `
         <tr>
+          <td>${String(t.id).slice(0, 6)}</td>
